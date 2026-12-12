@@ -1,0 +1,33 @@
+# De platenkast: een statische site (nginx) en een postbode die platen uit mail haalt.
+# De data staat los van de code, in ./kast (platen.json + covers/). Die map zit niet in git.
+#
+# Eigen aanpassingen (extra poortbinding, monitoring, user) horen in een
+# docker-compose.override.yml; die wordt automatisch meegenomen en staat in .gitignore.
+services:
+  web:
+    image: nginx:1.27-alpine
+    container_name: platen-web
+    ports:
+      # Bind altijd aan een adres; een kale "8080:80" staat open voor iedereen.
+      - "127.0.0.1:${PLATEN_POORT:-8080}:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./site:/usr/share/nginx/html:ro
+      - ./kast:/kast:ro
+    restart: unless-stopped
+
+  # Start pas echt iets als .env bestaat (zie .env.example); tot die tijd wacht hij.
+  inbox:
+    image: python:3.12-alpine
+    container_name: platen-inbox
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      KAST_DIR: /kast
+    volumes:
+      - ./inbox:/app:ro
+      - ./kast:/kast
+    command: >
+      sh -c 'while true; do python3 /app/inbox.py; sleep "$${POLL_SECONDEN:-600}"; done'
+    restart: unless-stopped

@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>De platenkast</title>
+<meta name="description" content="De platenkast: wat er in staat en wat er nog bij moet.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e0d0c">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<style>
+  @font-face{font-family:Grotesk;src:url(fonts/spacegrotesk-var.woff2) format("woff2");
+    font-weight:300 700;font-display:swap}
+  :root{
+    --nacht:#0e0d0c; --tekst:#efe9e1; --zacht:#8a8278; --flauw:#5d5852; --rand:#211f1d;
+    --vel:#141211; --accent:#e0a458;
+    --marge:max(14px, env(safe-area-inset-left));
+  }
+  *{box-sizing:border-box}
+  /* Eigen display-regels (.muur, .sectie) winnen anders van het hidden-attribuut,
+     waardoor verborgen elementen gewoon zichtbaar blijven. */
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--nacht);color:var(--tekst);
+    font-family:Grotesk,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;
+    overflow-wrap:anywhere}
+  body.vast{overflow:hidden}
+
+  /* --- balk ---------------------------------------------------------------- */
+  .balk{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:12px;
+    padding:14px var(--marge);background:rgba(14,13,12,.88);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--rand)}
+  .merk{font-size:.84rem;font-weight:500;letter-spacing:.2em;white-space:nowrap}
+  @media (max-width:520px){ .merk{display:none} }
+  .balk input{flex:1;min-width:0;border:0;border-bottom:1px solid var(--rand);background:none;
+    color:var(--tekst);font:inherit;font-size:.92rem;padding:7px 2px}
+  .balk input:focus{outline:0;border-color:var(--zacht)}
+  .balk input::placeholder{color:#55504a}
+  .keuze{position:relative;flex:none}
+  .keuze>button,.dobbel{border:1px solid var(--rand);background:none;color:var(--zacht);
+    font:inherit;font-size:.82rem;padding:7px 12px;border-radius:2px;cursor:pointer;
+    white-space:nowrap}
+  .keuze>button:hover,.dobbel:hover{color:var(--tekst);border-color:var(--flauw)}
+  .lade{position:absolute;right:0;top:calc(100% + 9px);background:var(--vel);
+    border:1px solid var(--rand);padding:6px;min-width:205px;display:none}
+  .lade.open{display:block}
+  .lade button{display:flex;width:100%;justify-content:space-between;gap:16px;border:0;
+    background:none;color:var(--zacht);font:inherit;font-size:.87rem;padding:9px 10px;
+    cursor:pointer;text-align:left}
+  .lade button:hover{background:#1c1a18;color:var(--tekst)}
+  .lade button[aria-pressed=true]{color:var(--tekst)}
+
+  /* --- de muur ------------------------------------------------------------- */
+  .sectie{display:flex;align-items:baseline;gap:10px;padding:40px var(--marge) 12px;
+    font-size:.74rem;letter-spacing:.24em;text-transform:uppercase;color:var(--zacht)}
+  .sectie i{font-style:normal;color:var(--flauw);letter-spacing:.1em}
+  button.sectie{border:0;background:none;font-family:inherit;cursor:pointer;width:100%;
+    text-align:left}
+  button.sectie:hover{color:var(--tekst)}
+  button.sectie .pijl{margin-left:auto;font-size:.6rem;color:var(--flauw);
+    transition:transform .2s}
+  button.sectie[aria-expanded=true] .pijl{transform:rotate(180deg)}
+  .muur{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:3px;padding:0 3px}
+  @media (min-width:900px){ .muur{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))} }
+  .plaat{position:relative;aspect-ratio:1/1;overflow:hidden;background:#171513;cursor:pointer;
+    border:0;padding:0;display:block;width:100%;color:inherit;font:inherit;text-align:left}
+  .plaat img{width:100%;height:100%;object-fit:cover;display:block;
+    transition:transform .5s cubic-bezier(.2,.7,.3,1),filter .4s;filter:brightness(.94)}
+  .plaat:hover img,.plaat:focus-visible img{transform:scale(1.045);filter:brightness(1)}
+  .plaat:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .plaat .geen{position:absolute;inset:0;display:grid;place-items:center;padding:14px;
+    color:var(--flauw);font-size:.74rem;text-align:center}
+  .op{position:absolute;inset:auto 0 0 0;padding:36px 13px 12px;opacity:0;
+    background:linear-gradient(transparent,rgba(5,5,4,.93));transition:opacity .25s;
+    display:block}
+  .plaat:hover .op,.plaat:focus-visible .op{opacity:1}
+  @media (hover:none){ .op{opacity:1;background:linear-gradient(transparent,rgba(5,5,4,.82))} }
+  .op .a{display:block;font-size:.66rem;letter-spacing:.15em;text-transform:uppercase;color:#cdc4b8}
+  .op .t{display:block;font-size:.95rem;font-weight:500;line-height:1.2;margin-top:3px}
+  .wens .plaat img{filter:grayscale(.72) brightness(.72)}
+  .wens .plaat:hover img,.wens .plaat:focus-visible img{filter:grayscale(0) brightness(1)}
+  .leeg{color:var(--zacht);padding:40px var(--marge);font-size:.9rem}
+  footer{padding:54px var(--marge) 64px;color:var(--flauw);font-size:.72rem;letter-spacing:.08em}
+
+  /* --- detail -------------------------------------------------------------- */
+  .sluier{position:fixed;inset:0;z-index:20;background:rgba(6,6,5,.72);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;
+    transition:opacity .22s}
+  .sluier.open{opacity:1;pointer-events:auto}
+  @media (min-width:760px){ .sluier{align-items:center} }
+  .blad{position:relative;width:100%;max-width:780px;max-height:92vh;max-height:92dvh;
+    overflow:auto;background:var(--vel);border-top:1px solid var(--rand);
+    border-radius:14px 14px 0 0;
+    padding:0 var(--marge) calc(26px + env(safe-area-inset-bottom));
+    transform:translateY(22px);transition:transform .26s cubic-bezier(.2,.7,.3,1)}
+  .sluier.open .blad{transform:none}
+  @media (min-width:760px){ .blad{border:1px solid var(--rand);border-radius:6px;padding:0;
+    display:grid;grid-template-columns:320px 1fr;max-height:82vh;overflow:hidden} }
+
+  /* Kopbalkje van het blad: blijft bovenin hangen, ook als je de hoes wegscrolt,
+     en houdt afstand tot de statusbalk van de telefoon. */
+  .bladkop{position:sticky;top:0;z-index:3;display:grid;align-items:center;
+    grid-template-columns:1fr auto;background:var(--vel);
+    padding:calc(9px + env(safe-area-inset-top)) 0 11px;
+    margin:0 calc(var(--marge) * -1);padding-left:var(--marge);padding-right:var(--marge)}
+  .greep{grid-row:1;grid-column:1/-1;justify-self:center;
+    width:40px;height:4px;border-radius:2px;background:#39342f}
+  @media (min-width:760px){
+    .bladkop{position:absolute;top:0;right:0;left:auto;background:none;padding:10px 12px;
+      margin:0;grid-template-columns:auto}
+    .greep{display:none}
+  }
+  .blad .groot{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;border-radius:3px}
+  @media (min-width:760px){ .blad .groot{border-radius:0;height:100%;aspect-ratio:auto} }
+  .info{padding:20px 2px 0}
+  @media (min-width:760px){ .info{padding:30px 32px;overflow:auto} }
+  .info .a{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--zacht)}
+  .info h2{font-size:1.5rem;font-weight:500;line-height:1.2;margin:7px 0 16px}
+  .info dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:.88rem}
+  .info dt{color:var(--flauw);letter-spacing:.06em}
+  .info dd{margin:0;color:var(--tekst)}
+  .info .notitie{margin:18px 0 0;color:var(--zacht);font-size:.9rem;line-height:1.55}
+  .info .winkel{display:inline-block;margin-top:18px;color:var(--accent);font-size:.9rem;
+    text-decoration:none;border-bottom:1px solid rgba(224,164,88,.4);padding-bottom:2px}
+  .dicht{grid-row:1;grid-column:2;justify-self:end;border:0;background:rgba(255,255,255,.07);
+    color:var(--tekst);font:inherit;font-size:1rem;line-height:1;width:34px;height:34px;
+    border-radius:50%;cursor:pointer}
+  .dicht:hover{background:rgba(255,255,255,.14)}
+  @media (min-width:760px){ .dicht{background:rgba(6,6,5,.6)}
+    .dicht:hover{background:rgba(6,6,5,.88)} }
+</style>
+</head>
+<body>
+
+<div class="balk">
+  <span class="merk">de platenkast</span>
+  <input id="zoek" type="search" placeholder="zoeken" autocomplete="off" aria-label="Zoeken">
+  <button class="dobbel" id="dobbel" title="Wat zullen we draaien?" aria-label="Wat zullen we draaien?">🎲</button>
+  <div class="keuze">
+    <button id="knop" aria-expanded="false" aria-controls="lade">sferen ▾</button>
+    <div class="lade" id="lade"></div>
+  </div>
+</div>
+
+<div class="sectie" id="kop-kast">In de kast</div>
+<div class="muur" id="kast"></div>
+<p class="leeg" id="leeg" hidden>Niets gevonden.</p>
+
+<button class="sectie" id="kop-wens" aria-expanded="false" aria-controls="wens">Verlanglijst</button>
+<div class="muur wens" id="wens"></div>
+
+
+<div class="sluier" id="sluier" role="dialog" aria-modal="true" aria-labelledby="d-titel" hidden>
+  <div class="blad" id="blad">
+    <div class="bladkop">
+      <span class="greep"></span>
+      <button class="dicht" id="dicht" aria-label="Sluiten">✕</button>
+    </div>
+    <img class="groot" id="d-hoes" alt="">
+    <div class="info">
+      <div class="a" id="d-artiest"></div>
+      <h2 id="d-titel"></h2>
+      <dl id="d-lijst"></dl>
+      <p class="notitie" id="d-notitie"></p>
+      <a class="winkel" id="d-winkel" target="_blank" rel="noopener noreferrer" hidden></a>
+    </div>
+  </div>
+</div>
+
+<script>
+/* De kleur komt van de hoezen; de sferen bundelen alleen tags voor het filter.
+   De eerste sfeer waarvan een tag voorkomt wint; "sfeer" in platen.json gaat daarvoor. */
+const SFEREN = [
+  {naam:"jazz",             tags:["jazz","hard bop","cool jazz","blue note"]},
+  {naam:"city pop",         tags:["city pop","japan"]},
+  {naam:"soul & funk",      tags:["soul","northern soul","neo-soul","funk","r&b"]},
+  {naam:"blues",            tags:["blues","blues rock","southern rock"]},
+  {naam:"punk & rock",      tags:["punk","rock"]},
+  {naam:"pop & soundtrack", tags:["pop","k-pop","soundtrack","netflix"]},
+];
+
+const state = {data:null, sfeer:null, zoek:"", wensOpen:false};
+
+fetch("platen.json", {cache:"no-cache"}).then(r=>r.json()).then(d=>{state.data=d;teken();})
+  .catch(()=>{ const l=document.getElementById("leeg");
+               l.hidden=false; l.textContent="De gegevens konden niet geladen worden."; });
+
+function sfeerVan(p){
+  if (p.sfeer){ const g = SFEREN.find(s=>s.naam===p.sfeer); if (g) return g; }
+  const tags = (p.tags||[]).map(t=>t.toLowerCase());
+  return SFEREN.find(s=>s.tags.some(t=>tags.includes(t))) || null;
+}
+function past(p){
+  if (state.sfeer){ const s=sfeerVan(p); if(!s||s.naam!==state.sfeer) return false; }
+  const q = state.zoek.trim().toLowerCase();
+  if (!q) return true;
+  const hooi = [p.artiest,p.titel,p.label,p.jaar,p.notitie||"",(p.tags||[]).join(" ")]
+    .join(" ").toLowerCase();
+  return q.split(/\s+/).every(w=>hooi.includes(w));
+}
+
+/* --- tegels --------------------------------------------------------------- */
+function tegel(p){
+  const b = document.createElement("button");
+  b.className = "plaat";
+  b.setAttribute("aria-label", p.titel + " van " + p.artiest);
+  if (p.hoes){
+    const img = document.createElement("img");
+    img.src = p.hoes; img.alt = ""; img.loading = "lazy";
+    b.appendChild(img);
+  } else {
+    const geen = document.createElement("span");
+    geen.className = "geen"; geen.textContent = p.artiest + " — " + p.titel;
+    b.appendChild(geen);
+  }
+  const op = document.createElement("span"); op.className = "op";
+  const a = document.createElement("span"); a.className = "a"; a.textContent = p.artiest;
+  const t = document.createElement("span"); t.className = "t"; t.textContent = p.titel;
+  op.append(a, t); b.appendChild(op);
+  b.onclick = () => toon(p);
+  return b;
+}
+function vulMuur(el, lijst){
+  el.innerHTML = "";
+  lijst.forEach(p => el.appendChild(tegel(p)));
+}
+function kop(el, tekst, aantal, pijl){
+  el.textContent = tekst;
+  const i = document.createElement("i"); i.textContent = aantal;
+  el.appendChild(i);
+  if (pijl){ const s = document.createElement("span"); s.className = "pijl";
+             s.textContent = "▼"; el.appendChild(s); }
+}
+
+function teken(){
+  const d = state.data;
+  const lade = document.getElementById("lade"); lade.innerHTML = "";
+  const tel = new Map();
+  d.collectie.forEach(p=>{const s=sfeerVan(p); if(s) tel.set(s.naam,(tel.get(s.naam)||0)+1);});
+  const maak = (naam, aantal, actief, aan) => {
+    const b = document.createElement("button");
+    const n = document.createElement("span"); n.textContent = naam;
+    const c = document.createElement("span"); c.textContent = aantal;
+    b.append(n, c); b.setAttribute("aria-pressed", actief); b.onclick = aan;
+    return b;
+  };
+  lade.appendChild(maak("alles", d.collectie.length, !state.sfeer,
+    () => { state.sfeer = null; sluitLade(); teken(); }));
+  for (const s of SFEREN){
+    if (!tel.has(s.naam)) continue;
+    lade.appendChild(maak(s.naam, tel.get(s.naam), state.sfeer===s.naam,
+      () => { state.sfeer = (state.sfeer===s.naam ? null : s.naam); sluitLade(); teken(); }));
+  }
+  document.getElementById("knop").textContent = (state.sfeer || "sferen") + " ▾";
+
+  const kast = d.collectie.filter(past), wens = d.wishlist.filter(past);
+  vulMuur(document.getElementById("kast"), kast);
+  vulMuur(document.getElementById("wens"), wens);
+  document.getElementById("leeg").hidden = (kast.length + wens.length) > 0;
+  kop(document.getElementById("kop-kast"), "In de kast", kast.length);
+  kop(document.getElementById("kop-wens"), "Verlanglijst", wens.length, true);
+  // De verlanglijst staat dicht; zoek je ergens op en zit het antwoord daar, dan gaat
+  // hij vanzelf open — anders zou je zoekterm stilletjes niets opleveren.
+  const open = state.wensOpen || (state.zoek.trim() !== "" && wens.length > 0);
+  document.getElementById("kop-wens").setAttribute("aria-expanded", open);
+  document.getElementById("kop-wens").hidden = wens.length === 0;
+  document.getElementById("wens").hidden = wens.length === 0 || !open;
+}
+
+/* --- detail ---------------------------------------------------------------- */
+let vorigeFocus = null;
+function toon(p){
+  vorigeFocus = document.activeElement;
+  const hoes = document.getElementById("d-hoes");
+  if (p.hoes){ hoes.src = p.hoes; hoes.alt = "Hoes van " + p.titel; hoes.hidden = false; }
+  else { hoes.removeAttribute("src"); hoes.hidden = true; }
+  document.getElementById("d-artiest").textContent = p.artiest;
+  document.getElementById("d-titel").textContent = p.titel;
+
+  const dl = document.getElementById("d-lijst"); dl.innerHTML = "";
+  const regel = (k, waarde) => {
+    if (!waarde) return;
+    const dt = document.createElement("dt"); dt.textContent = k;
+    const dd = document.createElement("dd"); dd.textContent = waarde;
+    dl.append(dt, dd);
+  };
+  const sfeer = sfeerVan(p);
+  regel("Jaar", p.jaar);
+  regel("Label", p.label);
+  regel("Sfeer", sfeer ? sfeer.naam : null);
+  regel("Verder", (p.tags||[]).filter(t => !sfeer || !sfeer.tags.includes(t.toLowerCase())).join(", "));
+  regel("Prijs", p.prijs);
+
+  const not = document.getElementById("d-notitie");
+  not.textContent = p.notitie || ""; not.hidden = !p.notitie;
+
+  const winkel = document.getElementById("d-winkel");
+  if (p.link){
+    winkel.href = p.link;
+    winkel.textContent = "Bekijken bij " + (p.winkel || "de winkel") + " →";
+    winkel.hidden = false;
+  } else winkel.hidden = true;
+
+  const sluier = document.getElementById("sluier");
+  sluier.hidden = false;
+  requestAnimationFrame(()=>sluier.classList.add("open"));
+  document.body.classList.add("vast");
+  document.getElementById("dicht").focus();
+}
+function sluit(){
+  const sluier = document.getElementById("sluier");
+  sluier.classList.remove("open");
+  document.body.classList.remove("vast");
+  setTimeout(()=>{ sluier.hidden = true; }, 240);
+  if (vorigeFocus) vorigeFocus.focus();
+}
+
+/* --- lade, dobbelsteen, toetsen -------------------------------------------- */
+function sluitLade(){
+  document.getElementById("lade").classList.remove("open");
+  document.getElementById("knop").setAttribute("aria-expanded","false");
+}
+document.getElementById("knop").onclick = (e) => {
+  e.stopPropagation();
+  const l = document.getElementById("lade"), open = !l.classList.contains("open");
+  l.classList.toggle("open", open);
+  document.getElementById("knop").setAttribute("aria-expanded", open);
+};
+document.addEventListener("click", e => { if (!e.target.closest(".keuze")) sluitLade(); });
+document.getElementById("zoek").addEventListener("input", e => { state.zoek = e.target.value; teken(); });
+document.getElementById("kop-wens").onclick = () => { state.wensOpen = !state.wensOpen; teken(); };
+document.getElementById("dicht").onclick = sluit;
+document.getElementById("sluier").addEventListener("click", e => {
+  if (e.target.id === "sluier") sluit();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape"){ sluitLade(); if (!document.getElementById("sluier").hidden) sluit(); }
+});
+document.getElementById("dobbel").onclick = () => {
+  const d = state.data; if (!d) return;
+  const lijst = d.collectie.filter(past);
+  if (!lijst.length) return;
+  toon(lijst[Math.floor(Math.random()*lijst.length)]);
+};
+</script>
+</body>
+</html>

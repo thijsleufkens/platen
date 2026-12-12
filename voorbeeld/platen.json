@@ -1,0 +1,34 @@
+{
+  "bijgewerkt": "2026-12-12",
+  "collectie": [
+    {
+      "artiest": "Miles Davis",
+      "titel": "Kind of Blue",
+      "jaar": 1959,
+      "label": "Columbia",
+      "hoes": "",
+      "tags": ["jazz", "cool jazz"],
+      "notitie": "Voorbeeld. Zet een hoes in kast/covers/ en verwijs ernaar met \"covers/bestand.jpg\"."
+    },
+    {
+      "artiest": "Aretha Franklin",
+      "titel": "Lady Soul",
+      "jaar": 1968,
+      "label": "Atlantic",
+      "hoes": "",
+      "tags": ["soul"]
+    }
+  ],
+  "wishlist": [
+    {
+      "artiest": "Vulfpeck",
+      "titel": "Hill Climber",
+      "jaar": 2018,
+      "hoes": "",
+      "tags": ["funk"],
+      "winkel": "de platenzaak",
+      "link": "https://example.com/",
+      "prijs": "€ 29,99"
+    }
+  ]
+}
