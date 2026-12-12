@@ -18,7 +18,8 @@ docker compose up -d web
 # open http://127.0.0.1:8080
 ```
 
-Andere poort: `PLATEN_POORT=8912 docker compose up -d web`. Publiek zetten doe je
+Andere poort: `PLATEN_POORT=8912 docker compose up -d web`. Liever een losse image van
+de site? De `Dockerfile` bouwt pagina + nginx-config; start hem met `-v ./kast:/kast:ro`. Publiek zetten doe je
 met een reverse proxy (Caddy, nginx, Nginx Proxy Manager) ervoor; de container
 luistert bewust alleen op 127.0.0.1.
 
