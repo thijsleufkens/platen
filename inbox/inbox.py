@@ -338,6 +338,11 @@ B_PRIJS = re.compile(
 B_IMG = re.compile(r'data-src="(/imager/[^"]+\.(?:jpg|jpeg|png|webp))"', re.I)
 
 
+def is_lp(vorm):
+    """Sounds schrijft 'LP', maar ook '2-LP', '4-LP' enzovoort voor meerdere platen."""
+    return re.fullmatch(r"(\d+\s*-?\s*)?LP", vorm.strip().upper()) is not None
+
+
 def zoek_sounds(artiest, titel):
     """Sounds Venlo is de stamwinkel: geef link, prijs en hoes van de lp, als ze 'm hebben."""
     url = "https://www.sounds-venlo.nl/zoeken/?q=" + urllib.parse.quote(f"{artiest} {titel}")
@@ -365,7 +370,7 @@ def zoek_sounds(artiest, titel):
     if not treffers:
         return None
     # Liefst een lp, en dan de goedkoopste.
-    lps = [t for t in treffers if t["vorm"] == "LP"] or treffers
+    lps = [t for t in treffers if is_lp(t["vorm"])] or treffers
     lps.sort(key=lambda t: float(t["prijs"].replace("\u20ac", "").replace(",", ".").strip()))
     beste = lps[0]
     return {"winkel": "Sounds Venlo", "link": beste["link"], "prijs": beste["prijs"],
@@ -453,7 +458,7 @@ def verwerk(plaat, opties, bijlagen, data):
     # Prijs en winkellink horen bij de wishlist; in de kast heb je 'm al.
     if winkel and opties["lijst"] == "wishlist":
         item.update({"winkel": winkel["winkel"], "link": winkel["link"], "prijs": winkel["prijs"]})
-        if winkel["vorm"] != "LP":
+        if not is_lp(winkel["vorm"]):
             item["notitie"] = (item["notitie"] + " " if item["notitie"] else "") + \
                 f"Bij Sounds staat alleen een {winkel['vorm']}."
     if not item["notitie"]:
